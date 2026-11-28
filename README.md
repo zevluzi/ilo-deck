@@ -1,5 +1,5 @@
 # ilo-deck
-Is a project that turns your Stream Deck XL into a Wakalito keyboard for [Toki Pona](tokipona.org). It only works for MacOS. I'll try get it on Windows and Linux. I don't have any other stream deck models so if anyone want's to help I'd be very happy.
+Is a project that turns your Stream Deck XL into a Wakalito keyboard for [Toki Pona](tokipona.org). It only works for MacOS. I'll try get it on Windows and Linux. I don't have any other Stream Deck models other than the XL so if anyone want's to help I'd be very happy.
 
 *  Download the source code as a zip
 *  Go [here](https://keyman.com/en/keyboards/sp_wakalito_ucsur)
