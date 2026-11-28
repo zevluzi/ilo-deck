@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ilo-deck</title>
+<meta name="description" content="Turn your Stream Deck XL into a Wakalito keyboard for Toki Pona.">
+<link rel="icon" href="images/keys/key-3-0.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf8f3;
+    --surface: #ffffff;
+    --text: #1f1d1a;
+    --muted: #6b655c;
+    --line: #e7e1d7;
+    --accent: #2f6fd6;
+    --accent-ink: #ffffff;
+    --deck: #1d1d1f;
+    --deck-key: #2c2c2e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141312;
+      --surface: #1e1c1a;
+      --text: #f1ede6;
+      --muted: #a8a095;
+      --line: #2e2b27;
+      --accent: #5b93ef;
+      --accent-ink: #0e1420;
+      --deck: #0a0a0a;
+      --deck-key: #222224;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Nunito", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+
+  header { padding: 56px 0 24px; text-align: center; }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .tagline { font-size: 1.2rem; color: var(--muted); margin: 8px auto 28px; max-width: 34ch; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 999px;
+    font-weight: 800; text-decoration: none; border: 2px solid var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { color: var(--accent); }
+  .btn.kofi {
+    background: #ff5e5b; border-color: #ff5e5b; color: #fff;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn.kofi svg { width: 1.3em; height: 1.3em; fill: currentColor; }
+  .badge { margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+
+  @font-face {
+    font-family: "FairfaxHD";
+    src: url("fonts/FairfaxHD.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  /* Demo: screen + Stream Deck XL (8 columns x 4 rows) */
+  .demo { max-width: 660px; margin: 36px auto 8px; outline: none; }
+  .demo:focus-visible .device { box-shadow: 0 0 0 3px var(--accent), 0 18px 44px rgba(0,0,0,0.3); }
+  .device {
+    background: var(--deck); border-radius: 26px; padding: 18px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .screen {
+    font-family: "FairfaxHD", monospace;
+    background: #0d1310; color: #e9f5e4;
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+    height: 128px; overflow-y: auto;
+    font-size: 36px; line-height: 1.25;
+    white-space: pre-wrap; word-break: break-all;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.7);
+    text-align: left;
+  }
+  .screen .pending { color: #7fb4ff; }
+  .screen .cursor {
+    display: inline-block; width: 0.5em; height: 1em; vertical-align: -0.12em;
+    background: #e9f5e4; animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .status {
+    font-family: "FairfaxHD", monospace; font-size: 18px; color: #8fa596;
+    min-height: 1.4em; margin: -8px 2px 12px; text-align: left;
+  }
+
+  .deck { display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(5px, 1.4vw, 10px); }
+  .key {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; cursor: pointer;
+    border-radius: 18%;
+    background: linear-gradient(#3a3a3d, #2a2a2c);
+    box-shadow:
+      0 4px 0 #0e0e0f,
+      0 6px 10px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 70ms ease, box-shadow 70ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .key img {
+    position: absolute; inset: 9%; width: 82%; height: 82%;
+    border-radius: 12%; display: block; pointer-events: none;
+  }
+  .key:disabled { cursor: default; }
+  .key:disabled::after {
+    content: ""; position: absolute; inset: 9%; border-radius: 12%;
+    background: #141416; box-shadow: inset 0 1px 4px rgba(0,0,0,0.8);
+  }
+  .key:not(:disabled):hover img { filter: brightness(1.08); }
+  .key:not(:disabled):active, .key.down {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 #0e0e0f, 0 2px 4px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .key:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .demo.nope .device { animation: shake 280ms ease; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  .demo-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .btn.small { padding: 8px 16px; font-size: 0.95rem; cursor: pointer; background: none; font-family: inherit; }
+  .btn.small.primary { background: var(--accent); }
+  .demo-help { text-align: center; color: var(--muted); font-size: 0.95rem; margin: 14px auto 0; max-width: 52ch; }
+  .demo-help img { width: 1.6em; height: 1.6em; vertical-align: -0.45em; border-radius: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo.nope .device, .screen .cursor { animation: none; }
+    .key { transition: none; }
+  }
+
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.6rem; margin: 0 0 16px; }
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: step; display: grid; gap: 14px; }
+  ol.steps > li {
+    counter-increment: step; position: relative;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 20px 18px 68px;
+  }
+  ol.steps > li::before {
+    content: counter(step); position: absolute; left: 18px; top: 18px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 800; display: grid; place-items: center;
+  }
+  ol.steps h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  ol.steps ul { margin: 0; padding-left: 20px; }
+  .tip { color: var(--muted); font-size: 0.95rem; margin: 8px 0 0; }
+  kbd {
+    font-family: inherit; font-weight: 800; border: 1px solid var(--line);
+    border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; background: var(--surface);
+  }
+  footer { padding: 32px 0 48px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>ilo-deck</h1>
+    <p class="tagline">Turn your Stream Deck XL into a Wakalito keyboard for Toki Pona.</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/zevluzi/ilo-deck/archive/refs/heads/main.zip">Download</a>
+      <a class="btn kofi" href="https://ko-fi.com/zevluzi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.351 2.715c-2.7 0-4.986.025-6.83.26C2.078 3.285 0 5.154 0 8.61c0 3.506.182 6.13 1.585 8.493 1.584 2.701 4.233 4.182 7.662 4.182h.83c4.209 0 6.494-2.234 7.637-4a9.5 9.5 0 0 0 1.091-2.338C21.792 14.688 24 12.22 24 9.208v-.415c0-3.247-2.13-5.507-5.792-5.870-1.558-.156-2.65-.208-6.857-.208m0 1.947c4.208 0 5.090.052 6.571.182 2.624.311 4.130 1.584 4.130 4v.39c0 2.156-1.792 3.844-3.870 3.844h-.935l-.156.649c-.208 1.013-.597 1.818-1.039 2.546-.909 1.428-2.545 3.064-5.922 3.064h-.805c-2.571 0-4.831-.883-6.078-3.195-1.090-2-1.298-4.155-1.298-7.506 0-2.181.857-3.402 3.012-3.714 1.533-.233 3.559-.26 6.390-.26m6.547 2.287c-.416 0-.65.234-.65.546v2.935c0 .311.234.545.65.545 1.324 0 2.051-.754 2.051-2s-.727-2.026-2.052-2.026m-10.390.182c-1.818 0-3.013 1.480-3.013 3.142 0 1.533.858 2.857 1.949 3.897.727.701 1.870 1.429 2.649 1.896a1.470 1.470 0 0 0 1.507 0c.780-.467 1.922-1.195 2.623-1.896 1.117-1.039 1.974-2.364 1.974-3.897 0-1.662-1.247-3.142-3.039-3.142-1.065 0-1.792.545-2.338 1.298-.493-.753-1.246-1.298-2.312-1.298"/></svg>
+        Donate
+      </a>
+      <a class="btn ghost" href="https://github.com/zevluzi/ilo-deck">View on GitHub</a>
+    </div>
+    <p class="badge">macOS · Stream Deck XL</p>
+
+    <div class="demo" id="demo" tabindex="0" aria-label="Try ilo-deck: a working Stream Deck XL demo">
+      <div class="device">
+        <div class="screen" aria-live="polite"><span id="screen-text"></span><span class="pending" id="screen-pending"></span><span class="cursor" aria-hidden="true"></span></div>
+        <div class="status" id="status" aria-live="polite"></div>
+        <div class="deck" id="deck"></div>
+      </div>
+      <div class="demo-actions">
+        <button type="button" class="btn small primary" id="play">Play example</button>
+        <button type="button" class="btn small ghost" id="clear">Clear</button>
+      </div>
+      <p class="demo-help">
+        Try it: press <img src="images/keys/key-2-3.png" alt="the circle stroke"> <img src="images/keys/key-3-4.png" alt="the sun stroke">
+        then <img src="images/keys/key-3-6.png" alt="space"> to write <b>toki</b>.
+        Strokes wait in 〚 〛 until you press space. You can type on your keyboard too.
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <h2>Set it up</h2>
+    <ol class="steps">
+      <li>
+        <h3>Install the Wakalito keyboard</h3>
+        <ul>
+          <li>Go to the <a href="https://keyman.com/en/keyboards/sp_wakalito_ucsur">Wakalito keyboard on Keyman</a> and click <b>Install keyboard</b>.</li>
+          <li>Click <b>Install Keyman for macOS</b> and go through the installer.</li>
+          <li>Click <b>Install keyboard</b> again, then double-click the file it downloads.</li>
+        </ul>
+        <p class="tip">When it's done you'll see an <kbd>A</kbd> in the menu bar at the top of your screen.</p>
+      </li>
+      <li>
+        <h3>Install the Stream Deck app</h3>
+        <p style="margin:0">Get the <a href="https://www.elgato.com/downloads">Stream Deck software</a> from Elgato if you don't already have it.</p>
+      </li>
+      <li>
+        <h3>Add the ilo-deck profile</h3>
+        <ul>
+          <li><a href="https://github.com/zevluzi/ilo-deck/archive/refs/heads/main.zip">Download ilo-deck</a> and unzip it.</li>
+          <li>Double-click <b>toki pona.streamDeckProfile</b>.</li>
+          <li>When it asks to install the profile, click <b>Install</b>.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Start typing</h3>
+        <ul>
+          <li>Switch your Stream Deck to the <b>toki pona</b> profile.</li>
+          <li>Click the <kbd>A</kbd> in the menu bar and pick <b>Keyman</b>.</li>
+          <li>Press the keys on your Stream Deck to type in Wakalito.</li>
+        </ul>
+        <p class="tip">To go back to normal typing, click the <kbd>A</kbd> and pick your usual language.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Learn the strokes</h2>
+    <p>The blue key in the bottom-left corner opens the <a href="https://sona.pona.la/wiki/Wakalito">Wakalito page on Sona Pona</a>. Scroll down there to see which strokes make each sitelen pona glyph. New to the language? Start at <a href="https://tokipona.org">tokipona.org</a>.</p>
+  </section>
+
+  <section>
+    <h2>Help wanted</h2>
+    <p>ilo-deck only works on macOS for now, and it's only been tested on the Stream Deck XL. If you have Windows, Linux or a different Stream Deck model and want to help, please <a href="https://github.com/zevluzi/ilo-deck/issues">open an issue on GitHub</a>.</p>
+  </section>
+
+</div>
+<footer>
+  <div class="wrap">
+    ilo-deck by <a href="https://github.com/zevluzi">zevluzi</a><br>
+    <small>Demo uses the <a href="https://keyman.com/keyboards/sp_wakalito_ucsur">Wakalito for Keyman</a> rules by jan Lepeka (MIT)
+    and the <a href="https://www.kreativekorp.com/software/fonts/fairfaxhd/">FairfaxHD</a> font by Kreative Software (SIL OFL).</small>
+  </div>
+</footer>
+
+<script type="module" src="demo/demo.js"></script>
+</body>
+</html>
