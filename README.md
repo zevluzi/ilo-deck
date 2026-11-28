@@ -9,3 +9,6 @@ Is a project that turns your Stream Deck XL into a Wakalito keyboard for [Toki P
 *  Click Install Keyboard
 *  Double click the file go through the installation process
 *  In the top bar you will see an A
+*  Install Stream Deck software if you don't already have it
+*  Unzip source code
+*  Double click toki pona.streamDeckProfile
